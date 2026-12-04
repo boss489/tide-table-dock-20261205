@@ -17,7 +17,7 @@ godot --headless --path . --export-release Web docs/index.html
 python3 -m http.server 8765 --directory docs
 ```
 
-The optional Playwright smoke test is `NODE_PATH=/path/to/playwright/node_modules node tests/browser_smoke.js`. It uses a local Chrome and a browser session at `http://127.0.0.1:8765/`.
+The optional Playwright smoke test is `NODE_PATH=/path/to/playwright/node_modules node tests/browser_smoke.js`. It defaults to a local browser session at `http://127.0.0.1:8765/`; set `TIDE_URL=https://your-pages-site/` for a live-site run. Captured screenshots go to the git-ignored `tests/evidence/` directory.
 
 ## Art and license
 

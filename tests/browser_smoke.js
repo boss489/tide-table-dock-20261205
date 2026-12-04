@@ -4,9 +4,10 @@ const fs=require('fs'); const crypto=require('crypto');
  const browser=await chromium.launch({executablePath:'/Applications/Google Chrome.app/Contents/MacOS/Google Chrome',headless:true,args:['--enable-unsafe-swiftshader','--disable-background-timer-throttling','--disable-backgrounding-occluded-windows']});
  const context=await browser.newContext({viewport:{width:320,height:568},deviceScaleFactor:1,hasTouch:true});
  const page=await context.newPage(); const errors=[]; page.on('pageerror',e=>errors.push(e.message));
- await page.goto('http://127.0.0.1:8765/?pw=2');await page.waitForSelector('canvas');await page.waitForTimeout(2000);
- const out='tests/evidence';fs.mkdirSync(out,{recursive:true});
- async function snap(name){let b=await page.locator('canvas').screenshot({path:`${out}/${name}.png`});let hash=crypto.createHash('sha256').update(b).digest('hex').slice(0,12);console.log(name,b.length,hash);return hash;}
+ await page.goto((process.env.TIDE_URL || 'http://127.0.0.1:8765/')+'?pw=2');await page.waitForSelector('canvas');
+   for(let i=0;i<45;i++){let b=await page.locator('canvas').screenshot();if(b.length>10000)break;await page.waitForTimeout(1000);if(i===44)throw Error('Game did not render in 45 seconds');}
+   const out='tests/evidence';fs.mkdirSync(out,{recursive:true});
+   async function snap(name){let b=await page.locator('canvas').screenshot({path:`${out}/${process.env.TIDE_EVIDENCE_PREFIX || ''}${name}.png`});let hash=crypto.createHash('sha256').update(b).digest('hex').slice(0,12);console.log(name,b.length,hash);return hash;}
  await snap('mobile-menu');await page.mouse.click(145,420);await page.waitForTimeout(150);await snap('mobile-tutorial');
  await page.mouse.click(145,515);await page.waitForTimeout(150);await snap('mobile-planning');
  await page.mouse.click(40,205);await page.mouse.wheel(0,380);await page.waitForTimeout(150);await snap('mobile-scroll');
